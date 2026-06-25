@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Source at Cubic Logics</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+/* click-open (works with the existing hover rule) */
+.has-mega.open .mega { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* hamburger button — hidden on desktop */
+.nav-toggle { display: none; width: 40px; height: 40px; background: none; border: none; cursor: pointer; flex-direction: column; justify-content: center; gap: 5px; }
+.nav-toggle span { display: block; height: 2px; width: 24px; background: #1f2430; transition: .25s; }
+.nav-toggle.is-active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.is-active span:nth-child(2) { opacity: 0; }
+.nav-toggle.is-active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+@media (max-width: 980px) {
+  .nav-toggle { display: flex; }
+  .nav { position: absolute; top: 74px; left: 0; right: 0; background: #fff; flex-direction: column; align-items: flex-start; gap: 0; padding: 12px 24px 20px; box-shadow: 0 12px 30px rgba(0,0,0,.1); display: none; }
+  .nav.nav-open { display: flex; }
+  .nav > a, .nav-trigger { padding: 12px 0; width: 100%; }
+  .mega { position: static; transform: none; width: 100%; box-shadow: none; border: none; padding: 8px 0 0; }
+  .mega-grid { grid-template-columns: 1fr; gap: 20px; }
+}
+  /* ===== Base ===== */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'Poppins', system-ui, sans-serif; color: #1f2430; background: #fff; }
+a { text-decoration: none; color: inherit; }
+ul { margin: 0; padding: 0; list-style: none; }
+img { max-width: 100%; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+/* ===== Header ===== */
+.site-header { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 1px 0 rgba(31,36,48,.07); }
+.header-inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo img { height: 38px; width: auto; display: block; }
+.nav { display: flex; align-items: center; gap: 30px; margin-left: auto; }
+.nav > a, .nav-trigger { font-size: 15px; font-weight: 500; color: #1f2430; }
+.has-mega { position: relative; }
+.nav-trigger { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; font-family: inherit; padding: 26px 0; }
+.caret { width: 8px; height: 8px; border-right: 2px solid #6b7280; border-bottom: 2px solid #6b7280; transform: rotate(45deg); margin-top: -3px; }
+.mega { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 760px; background: #fff; border: 1px solid #eee7fb; border-radius: 16px; box-shadow: 0 24px 60px rgba(26,21,48,.18); padding: 30px 34px; z-index: 60; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s ease, visibility .16s ease; }
+.has-mega:hover .mega { opacity: 1; visibility: visible; pointer-events: auto; }
+.mega-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 34px; }
+.mega-label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #7c3aed; text-transform: uppercase; margin-bottom: 14px; }
+.mega-list { display: flex; flex-direction: column; gap: 11px; }
+.mega-list a { font-size: 14px; color: #3a4150; }
+.mega-list a:hover { color: #7c3aed; }
+.header-cta { display: flex; align-items: center; gap: 14px; }
+.btn-outline { font-size: 14px; font-weight: 600; color: #7c3aed; padding: 10px 18px; border: 1.5px solid #7c3aed; border-radius: 8px; }
+.btn-fill { font-size: 14px; font-weight: 600; color: #fff; padding: 11px 20px; border-radius: 8px; background: linear-gradient(90deg,#7c3aed,#5b21b6); }
+
+/* ===== Generic section bits ===== */
+.section { padding: 80px 24px; }
+.two-col { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #7c3aed; background: #efe7ff; padding: 7px 14px; border-radius: 30px; margin-bottom: 22px; }
+h1 { font-size: 46px; line-height: 1.12; font-weight: 700; margin: 0 0 22px; color: #1a1530; letter-spacing: -.5px; }
+h2 { font-size: 34px; line-height: 1.2; font-weight: 700; margin: 0 0 22px; color: #1a1530; letter-spacing: -.4px; }
+.lead { font-size: 16.5px; line-height: 1.75; color: #4b5263; margin: 0 0 18px; }
+.center { text-align: center; }
+.center-narrow { max-width: 760px; margin: 0 auto 50px; }
+
+/* ===== Buttons ===== */
+.btn-github { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #fff; padding: 14px 26px; border-radius: 9px; background: linear-gradient(90deg,#7c3aed,#5b21b6); box-shadow: 0 10px 24px rgba(124,58,237,.28); }
+.btn-github svg { fill: #fff; }
+
+/* ===== Hero ===== */
+.hero { background: linear-gradient(180deg,#f6f2ff 0%,#fff 100%); padding: 84px 24px 70px; }
+
+/* ===== Explore cards ===== */
+.explore { padding: 78px 24px; background: #faf8ff; }
+.card-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 26px; max-width: 1180px; margin: 0 auto; }
+.card { background: #fff; border: 1px solid #ece7f7; border-radius: 16px; padding: 34px 26px; box-shadow: 0 6px 22px rgba(76,40,130,.05); }
+.card-icon { width: 62px; height: 62px; border-radius: 14px; background: #f1ebff; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+.card-icon img { width: 34px; height: 34px; }
+.card h3 { font-size: 18px; font-weight: 600; margin: 0 0 12px; color: #1a1530; }
+.card p { font-size: 14.5px; line-height: 1.65; color: #5b6172; margin: 0; }
+
+/* ===== Why-we-share checklist ===== */
+.check-list { display: flex; flex-direction: column; gap: 16px; }
+.check-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 15.5px; line-height: 1.6; color: #3a4150; }
+.check-mark { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #ede4ff; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+/* ===== GitHub CTA band ===== */
+.cta-band { max-width: 1080px; margin: 0 auto; background: linear-gradient(120deg,#3a1f6e 0%,#6d28d9 55%,#7c3aed 100%); border-radius: 24px; padding: 64px 48px; text-align: center; position: relative; overflow: hidden; }
+.cta-band h2 { color: #fff; }
+.cta-band p { font-size: 16.5px; line-height: 1.7; color: rgba(255,255,255,.85); margin: 0 auto 34px; max-width: 680px; }
+.cta-band .blob { position: absolute; border-radius: 50%; }
+.cta-band .blob-1 { top: -60px; right: -40px; width: 240px; height: 240px; background: rgba(255,255,255,.06); }
+.cta-band .blob-2 { bottom: -80px; left: -50px; width: 260px; height: 260px; background: rgba(255,255,255,.05); }
+.cta-band .inner { position: relative; }
+.btn-light { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #5b21b6; background: #fff; padding: 15px 30px; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+
+/* ===== Footer ===== */
+.site-footer { background: #1a1530; color: #cfc7e4; padding: 66px 24px 30px; }
+.footer-cols { display: grid; grid-template-columns: 1.1fr 1fr 1fr .9fr .9fr; gap: 36px; padding-bottom: 46px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.footer-cols h4 { font-size: 15px; font-weight: 600; color: #fff; margin: 0 0 18px; }
+.footer-cols ul { display: flex; flex-direction: column; gap: 12px; }
+.footer-cols a { font-size: 13.5px; color: #a79fc0; }
+.footer-cols a:hover { color: #fff; }
+.footer-brand p { font-size: 13.5px; line-height: 1.7; color: #a79fc0; margin: 0 0 22px; }
+.footer-brand img { height: 42px; width: auto; margin-bottom: 20px; }
+.socials { display: flex; gap: 12px; }
+.socials a { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; }
+.socials a:hover { background: rgba(255,255,255,.2); }
+.socials svg { fill: #fff; }
+.addresses { display: grid; grid-template-columns: repeat(4,1fr); gap: 30px; padding: 40px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.addresses h5 { font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 8px; }
+.addresses p { font-size: 13px; line-height: 1.6; color: #a79fc0; margin: 0; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px; padding: 38px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.badges img { height: 62px; width: auto; opacity: .95; }
+.copyright { padding-top: 26px; display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; align-items: center; font-size: 12.5px; color: #a79fc0; text-align: center; }
+.copyright a { color: #cfc7e4; }
+
+/* ===== Responsive ===== */
+@media (max-width: 980px) {
+  .two-col, .card-grid, .footer-cols, .addresses { grid-template-columns: 1fr; }
+  .nav { display: none; }
+  h1 { font-size: 34px; }
+  h2 { font-size: 27px; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .header-cta { display: none; }
+}
+  </style>
+</head>
+<body>
+<div style="width:100%; overflow-x:hidden; background:#ffffff;">
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="https://www.cubiclogics.com/" aria-label="Cubic Logics">
+        <img src="https://ik.imagekit.io/zn4au2jftpm5/CubicLogics/Blue%20Cubic%20Trans%202024_0GZ6nLSzZg.png" alt="Cubic Logics">
+      </a>
+
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav" aria-label="Main navigation">
+        <div class="has-mega">
+          <button class="nav-trigger" type="button" aria-expanded="false">
+            Products
+            <span class="caret" aria-hidden="true"></span>
+          </button>
+          <div class="mega">
+            <div class="mega-grid">
+              <div>
+                <div class="mega-label">HR</div>
+                <ul class="mega-list">
+                  <li><a href="https://www.cubiclogics.com/hr365-hrms-talent-management-system-microsoft-365-hr/">HRMS</a></li>
+                  <li><a href="https://www.cubiclogics.com/hr365-recruitment-management-365/">Recruitment Management 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/hr365-employee-directory-365/">Employee Directory 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/hr365-employee-onboarding-365/">Employee Onboarding 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/hr365-performance-management-365/">Performance Management 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/best-expense-tracker-app/">Expense 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/hr365-time-off-manager-365/">Time off Manager 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/best-learning-management-system-for-employee/">LMS 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/bizapps365-timesheet-365/">Timesheet 365</a></li>
+                </ul>
+              </div>
+              <div>
+                <div class="mega-label">IT</div>
+                <ul class="mega-list">
+                  <li><a href="https://www.cubiclogics.com/bizapps365-helpdesk-365/">Helpdesk 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/bizapps365-asset-management-365/">Asset 365</a></li>
+                </ul>
+                <div class="mega-label" style="margin-top:26px;">Govt</div>
+                <ul class="mega-list">
+                  <li><a href="https://www.cubiclogics.com/civic-365/">Civic 365</a></li>
+                </ul>
+              </div>
+              <div>
+                <div class="mega-label">Business</div>
+                <ul class="mega-list">
+                  <li><a href="https://www.cubiclogics.com/bizapps365-contract-management-365/">CLM 365 Contract Management</a></li>
+                  <li><a href="https://www.cubiclogics.com/best-expense-tracker-app/">Expense 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/task-management-365/">Task 365</a></li>
+                  <li><a href="https://www.cubiclogics.com/revenue-cycle-management-software/">Revenue 365</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a href="https://www.cubiclogics.com/?page_id=66">Resources</a>
+        <a href="https://www.cubiclogics.com/about-us/">Company</a>
+        <a href="https://www.cubiclogics.com/contact-us-2/">Contact us</a>
+      </nav>
+
+      <div class="header-cta">
+        <a class="btn-outline" href="https://outlook.office365.com/owa/calendar/HR3651@cubiclogics.com/bookings/s/QV2puSEg10uLzeRSaycrOw2">Book a Demo</a>
+        <!-- <a class="btn-fill" href="https://www.cubiclogics.com/contact-us-2/">Get Started</a> -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section style="background:linear-gradient(180deg,#f6f2ff 0%,#ffffff 100%); padding:84px 24px 70px;">
+    <div style="max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;">
+      <div>
+        <div style="display:inline-block; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#7c3aed; background:#efe7ff; padding:7px 14px; border-radius:30px; margin-bottom:22px;">Open Source</div>
+        <h1 style="font-size:46px; line-height:1.12; font-weight:700; margin:0 0 22px; color:#1a1530; letter-spacing:-.5px;">Open Source at Cubic Logics</h1>
+        <p style="font-size:16.5px; line-height:1.75; color:#4b5263; margin:0 0 18px;">At Cubic Logics, we believe in collaboration, innovation, and knowledge sharing. Our open source initiatives are created to support developers, businesses, and technology teams with useful resources, sample solutions, and reusable components.</p>
+        <p style="font-size:16.5px; line-height:1.75; color:#4b5263; margin:0 0 32px;">Through our GitHub repositories, we aim to contribute to the developer community by sharing selected tools, guides, and practical implementation examples.</p>
+        <a href="https://github.com/Cubic-Logics" style="display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:600; color:#fff; padding:14px 26px; border-radius:9px; background:linear-gradient(90deg,#7c3aed,#5b21b6); box-shadow:0 10px 24px rgba(124,58,237,.28);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 .5C5.73.5.7 5.53.7 11.8c0 5.02 3.26 9.28 7.78 10.78.57.1.78-.25.78-.55v-2.1c-3.17.69-3.84-1.36-3.84-1.36-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.67 1.25 3.32.96.1-.74.4-1.25.72-1.54-2.53-.29-5.2-1.27-5.2-5.64 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 2.87-.39c.97 0 1.95.13 2.87.39 2.19-1.48 3.15-1.17 3.15-1.17.62 1.57.23 2.73.11 3.02.74.8 1.18 1.82 1.18 3.07 0 4.38-2.67 5.35-5.21 5.63.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.3 11.3 0 0 0 23.3 11.8C23.3 5.53 18.27.5 12 .5z"></path></svg>
+          Visit Our GitHub
+        </a>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <img src="https://ik.imagekit.io/cubiclogics/Opensource.webp" alt="Open Source" style="width:100%; max-width:520px; height:auto; display:block;">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMMITMENT ============ -->
+  <section style="padding:80px 24px;">
+    <div style="max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;">
+      <div style="display:flex; justify-content:center; order:1;">
+        <img src="https://ik.imagekit.io/cubiclogics/Why%20we%20Open%20Source.webp" alt="Our Open Source Commitment" style="width:100%; max-width:520px; height:auto; display:block;">
+      </div>
+      <div style="order:2;">
+        <h2 style="font-size:34px; line-height:1.2; font-weight:700; margin:0 0 22px; color:#1a1530; letter-spacing:-.4px;">Our Open Source Commitment</h2>
+        <p style="font-size:16.5px; line-height:1.75; color:#4b5263; margin:0 0 18px;">Cubic Logics supports open source by making selected development resources available to the public. These resources are designed to help developers learn, experiment, and build better solutions using modern technologies.</p>
+        <p style="font-size:16.5px; line-height:1.75; color:#4b5263; margin:0;">Our open source projects may include developer tools, sample applications, reusable components, automation examples, and documentation that can help teams save time and improve implementation quality.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT YOU CAN EXPLORE ============ -->
+  <section style="padding:78px 24px; background:#faf8ff;">
+    <div style="max-width:1180px; margin:0 auto;">
+      <div style="text-align:center; max-width:760px; margin:0 auto 50px;">
+        <h2 style="font-size:34px; font-weight:700; margin:0 0 16px; color:#1a1530; letter-spacing:-.4px;">What You Can Explore</h2>
+        <p style="font-size:16.5px; line-height:1.7; color:#4b5263; margin:0;">Explore our collection of open source resources created to help developers learn faster, build smarter, and implement solutions with confidence.</p>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:26px;">
+        <div style="background:#fff; border:1px solid #ece7f7; border-radius:16px; padding:34px 26px; box-shadow:0 6px 22px rgba(76,40,130,.05);">
+          <div style="width:62px; height:62px; border-radius:14px; background:#f1ebff; display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+            <img src="https://ik.imagekit.io/apps365/Apps365/Icons/Customizable-Naming-Conventions.svg" alt="Developer Tools" style="width:34px; height:34px;">
+          </div>
+          <h3 style="font-size:18px; font-weight:600; margin:0 0 12px; color:#1a1530;">Developer Tools</h3>
+          <p style="font-size:14.5px; line-height:1.65; color:#5b6172; margin:0;">Utilities, scripts, and helper resources designed to simplify development and improve productivity.</p>
+        </div>
+        <div style="background:#fff; border:1px solid #ece7f7; border-radius:16px; padding:34px 26px; box-shadow:0 6px 22px rgba(76,40,130,.05);">
+          <div style="width:62px; height:62px; border-radius:14px; background:#f1ebff; display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+            <img src="https://ik.imagekit.io/apps365/Apps365/Icons/Audit-Logs-for-Transparency.svg" alt="Sample Projects" style="width:34px; height:34px;">
+          </div>
+          <h3 style="font-size:18px; font-weight:600; margin:0 0 12px; color:#1a1530;">Sample Projects</h3>
+          <p style="font-size:14.5px; line-height:1.65; color:#5b6172; margin:0;">Practical sample applications and reference implementations to help developers understand real-world use cases.</p>
+        </div>
+        <div style="background:#fff; border:1px solid #ece7f7; border-radius:16px; padding:34px 26px; box-shadow:0 6px 22px rgba(76,40,130,.05);">
+          <div style="width:62px; height:62px; border-radius:14px; background:#f1ebff; display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+            <img src="https://ik.imagekit.io/apps365/Apps365/Icons/Microsoft-365-Compatibility.svg" alt="Reusable Components" style="width:34px; height:34px;">
+          </div>
+          <h3 style="font-size:18px; font-weight:600; margin:0 0 12px; color:#1a1530;">Reusable Components</h3>
+          <p style="font-size:14.5px; line-height:1.65; color:#5b6172; margin:0;">Code snippets, UI components, and integration examples that can be adapted for different projects.</p>
+        </div>
+        <div style="background:#fff; border:1px solid #ece7f7; border-radius:16px; padding:34px 26px; box-shadow:0 6px 22px rgba(76,40,130,.05);">
+          <div style="width:62px; height:62px; border-radius:14px; background:#f1ebff; display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+            <img src="https://ik.imagekit.io/apps365/Apps365/Icons/office.svg" alt="Guides &amp; Documentation" style="width:34px; height:34px;">
+          </div>
+          <h3 style="font-size:18px; font-weight:600; margin:0 0 12px; color:#1a1530;">Guides &amp; Documentation</h3>
+          <p style="font-size:14.5px; line-height:1.65; color:#5b6172; margin:0;">Setup instructions, technical notes, and documentation to support faster implementation and learning.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHY WE SHARE ============ -->
+  <section style="padding:84px 24px;">
+    <div style="max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1.05fr 1fr; gap:60px; align-items:center;">
+      <div>
+        <h2 style="font-size:34px; line-height:1.2; font-weight:700; margin:0 0 22px; color:#1a1530; letter-spacing:-.4px;">Why We Share Open Source</h2>
+        <p style="font-size:16.5px; line-height:1.75; color:#4b5263; margin:0 0 28px;">Open source helps teams learn from each other, improve solutions together, and accelerate innovation. By sharing selected resources publicly, Cubic Logics contributes to a more transparent and collaborative development ecosystem.</p>
+        <ul style="display:flex; flex-direction:column; gap:16px;">
+          <li style="display:flex; gap:14px; align-items:flex-start; font-size:15.5px; line-height:1.6; color:#3a4150;"><span style="flex-shrink:0; width:24px; height:24px; border-radius:50%; background:#ede4ff; display:flex; align-items:center; justify-content:center; margin-top:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>To support developers with practical and reusable resources.</li>
+          <li style="display:flex; gap:14px; align-items:flex-start; font-size:15.5px; line-height:1.6; color:#3a4150;"><span style="flex-shrink:0; width:24px; height:24px; border-radius:50%; background:#ede4ff; display:flex; align-items:center; justify-content:center; margin-top:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>To encourage collaboration and community-driven improvements.</li>
+          <li style="display:flex; gap:14px; align-items:flex-start; font-size:15.5px; line-height:1.6; color:#3a4150;"><span style="flex-shrink:0; width:24px; height:24px; border-radius:50%; background:#ede4ff; display:flex; align-items:center; justify-content:center; margin-top:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>To share implementation examples for modern business applications.</li>
+          <li style="display:flex; gap:14px; align-items:flex-start; font-size:15.5px; line-height:1.6; color:#3a4150;"><span style="flex-shrink:0; width:24px; height:24px; border-radius:50%; background:#ede4ff; display:flex; align-items:center; justify-content:center; margin-top:1px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>To make learning and adoption easier for development teams.</li>
+        </ul>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <a href="https://www.cubiclogics.com/forge100/" style="display:block; width:100%; max-width:520px;">
+          <img src="https://ik.imagekit.io/cubiclogics/Why_WeOpenSource.webp" alt="Why we Open Source" style="width:100%; height:auto; display:block; border-radius:12px;">
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GITHUB CTA ============ -->
+  <section style="padding:0 24px 90px;">
+    <div style="max-width:1080px; margin:0 auto; background:linear-gradient(120deg,#3a1f6e 0%,#6d28d9 55%,#7c3aed 100%); border-radius:24px; padding:64px 48px; text-align:center; position:relative; overflow:hidden;">
+      <div style="position:absolute; top:-60px; right:-40px; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,.06);"></div>
+      <div style="position:absolute; bottom:-80px; left:-50px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.05);"></div>
+      <div style="position:relative;">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="#fff" style="margin-bottom:20px; opacity:.95;"><path d="M12 .5C5.73.5.7 5.53.7 11.8c0 5.02 3.26 9.28 7.78 10.78.57.1.78-.25.78-.55v-2.1c-3.17.69-3.84-1.36-3.84-1.36-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.67 1.25 3.32.96.1-.74.4-1.25.72-1.54-2.53-.29-5.2-1.27-5.2-5.64 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 2.87-.39c.97 0 1.95.13 2.87.39 2.19-1.48 3.15-1.17 3.15-1.17.62 1.57.23 2.73.11 3.02.74.8 1.18 1.82 1.18 3.07 0 4.38-2.67 5.35-5.21 5.63.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.3 11.3 0 0 0 23.3 11.8C23.3 5.53 18.27.5 12 .5z"></path></svg>
+        <h2 style="font-size:34px; font-weight:700; margin:0 0 16px; color:#fff; letter-spacing:-.4px;">Explore Our GitHub Repositories</h2>
+        <p style="font-size:16.5px; line-height:1.7; color:rgba(255,255,255,.85); margin:0 auto 34px; max-width:680px;">Visit our GitHub profile to explore available repositories, review documentation, report issues, and contribute to our open source projects.</p>
+        <a href="https://github.com/Cubic-Logics" style="display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:600; color:#5b21b6; background:#fff; padding:15px 30px; border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.2);">Visit Repositories on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer style="background:#1a1530; color:#cfc7e4; padding:66px 24px 30px;">
+    <div style="max-width:1180px; margin:0 auto;">
+      <div style="display:grid; grid-template-columns:1.1fr 1fr 1fr .9fr .9fr; gap:36px; padding-bottom:46px; border-bottom:1px solid rgba(255,255,255,.1);">
+        <div>
+          <a href="https://www.cubiclogics.com/" style="display:inline-block; margin-bottom:20px;">
+            <img src="https://ik.imagekit.io/zn4au2jftpm5/hr365/white%20logo/13_ijBEfOh9I.png?updatedAt=1699249601435" alt="Cubic Logics" style="height:42px; width:auto;">
+          </a>
+          <p style="font-size:13.5px; line-height:1.7; color:#a79fc0; margin:0 0 22px;">In a world of endless possibilities, we enable people &amp; organizations to succeed with our innovative solutions by blending automation, people, process &amp; security 365 days.</p>
+          <div style="display:flex; gap:12px;">
+            <a href="https://www.facebook.com/cubiclogics/" aria-label="Facebook" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"></path></svg></a>
+            <a href="https://www.linkedin.com/company/cubiclogics" aria-label="LinkedIn" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.64h.05c.53-1 1.83-2.05 3.76-2.05 4.02 0 4.76 2.65 4.76 6.1V21h-4v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.07 1.4-2.07 2.85V21H9z"></path></svg></a>
+            <a href="https://x.com/cubiclogics" aria-label="X" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;"><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.3l8.1-9.3L.9 2h7.2l5 6.6L18.9 2zm-2.4 18h1.7L7.6 3.8H5.8L16.5 20z"></path></svg></a>
+            <a href="https://www.instagram.com/hr365.us/" aria-label="Instagram" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.86s0 3.6-.07 4.86c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.9.07s-3.6 0-4.86-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.21 15.6 2.2 15.2 2.2 12s0-3.6.07-4.86c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.46 2.21 8.84 2.2 12 2.2zm0 1.8c-3.14 0-3.5 0-4.74.07-.9.04-1.38.19-1.7.32-.43.16-.74.36-1.06.68-.32.32-.52.63-.68 1.06-.13.32-.28.8-.32 1.7C3.43 9.05 3.42 9.4 3.42 12s0 2.95.08 4.2c.04.9.19 1.38.32 1.7.16.43.36.74.68 1.06.32.32.63.52 1.06.68.32.13.8.28 1.7.32 1.25.07 1.6.08 4.74.08s3.5 0 4.74-.08c.9-.04 1.38-.19 1.7-.32.43-.16.74-.36 1.06-.68.32-.32.52-.63.68-1.06.13-.32.28-.8.32-1.7.07-1.25.08-1.6.08-4.2s0-2.95-.08-4.2c-.04-.9-.19-1.38-.32-1.7a2.85 2.85 0 0 0-.68-1.06 2.85 2.85 0 0 0-1.06-.68c-.32-.13-.8-.28-1.7-.32C15.5 4 15.14 4 12 4zm0 3.06A4.94 4.94 0 1 1 12 17a4.94 4.94 0 0 1 0-9.88zm0 8.14A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4zm6.3-8.34a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"></path></svg></a>
+            <a href="https://youtube.com/@hr365?si=HFuJtDl0QmKWRj2D" aria-label="YouTube" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M23.5 6.5a3 3 0 0 0-2.1-2.1C19.5 3.9 12 3.9 12 3.9s-7.5 0-9.4.5A3 3 0 0 0 .5 6.5C0 8.4 0 12 0 12s0 3.6.5 5.5a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.5.5-5.5s0-3.6-.5-5.5zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"></path></svg></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size:15px; font-weight:600; color:#fff; margin:0 0 18px;">BizApps 365</h4>
+          <ul style="display:flex; flex-direction:column; gap:12px;">
+            <li><a href="https://www.cubiclogics.com/bizapps365-helpdesk-365/" style="font-size:13.5px; color:#a79fc0;">Helpdesk 365</a></li>
+            <li><a href="https://www.cubiclogics.com/bizapps365-contract-management-365/" style="font-size:13.5px; color:#a79fc0;">CLM 365</a></li>
+            <li><a href="https://www.cubiclogics.com/bizapps365-timesheet-365/" style="font-size:13.5px; color:#a79fc0;">Timesheet 365</a></li>
+            <li><a href="https://www.cubiclogics.com/bizapps365-asset-management-365/" style="font-size:13.5px; color:#a79fc0;">Asset 365</a></li>
+            <li><a href="https://www.cubiclogics.com/task-management-365/" style="font-size:13.5px; color:#a79fc0;">Task 365</a></li>
+            <li><a href="https://www.cubiclogics.com/revenue-365/" style="font-size:13.5px; color:#a79fc0;">Revenue-365</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size:15px; font-weight:600; color:#fff; margin:0 0 18px;">HR365</h4>
+          <ul style="display:flex; flex-direction:column; gap:12px;">
+            <li><a href="https://www.cubiclogics.com/hr365-employee-directory-365/" style="font-size:13.5px; color:#a79fc0;">Employee Directory 365</a></li>
+            <li><a href="https://www.cubiclogics.com/hr365-employee-onboarding-365/" style="font-size:13.5px; color:#a79fc0;">Employee Onboarding 365</a></li>
+            <li><a href="https://www.cubiclogics.com/hr365-performance-management-365/" style="font-size:13.5px; color:#a79fc0;">Performance Management 365</a></li>
+            <li><a href="https://www.cubiclogics.com/hr365-time-off-manager-365/" style="font-size:13.5px; color:#a79fc0;">Time Off Manager 365</a></li>
+            <li><a href="https://www.cubiclogics.com/best-expense-tracker-app/" style="font-size:13.5px; color:#a79fc0;">Expense 365</a></li>
+            <li><a href="https://www.cubiclogics.com/hr365-recruitment-management-365/" style="font-size:13.5px; color:#a79fc0;">Recruitment Mangement 365</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size:15px; font-weight:600; color:#fff; margin:0 0 18px;">Customer</h4>
+          <ul style="display:flex; flex-direction:column; gap:12px;">
+            <li><a href="https://www.cubiclogics.com/blog/" style="font-size:13.5px; color:#a79fc0;">Blogs</a></li>
+            <li><a href="https://kb.hr365.us/" style="font-size:13.5px; color:#a79fc0;">Knowledgebase</a></li>
+            <li><a href="https://kb.hr365.us/" style="font-size:13.5px; color:#a79fc0;">Support</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size:15px; font-weight:600; color:#fff; margin:0 0 18px;">Company</h4>
+          <ul style="display:flex; flex-direction:column; gap:12px;">
+            <li><a href="https://www.cubiclogics.com/about-us/" style="font-size:13.5px; color:#a79fc0;">About Us</a></li>
+            <li><a href="https://www.cubiclogics.com/career/" style="font-size:13.5px; color:#a79fc0;">Career</a></li>
+            <li><a href="https://www.cubiclogics.com/become-a-partner/" style="font-size:13.5px; color:#a79fc0;">Partner</a></li>
+            <li><a href="https://www.cubiclogics.com/contact-us/" style="font-size:13.5px; color:#a79fc0;">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- addresses -->
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:30px; padding:40px 0; border-bottom:1px solid rgba(255,255,255,.1);">
+        <div>
+          <h5 style="font-size:14px; font-weight:600; color:#fff; margin:0 0 8px;">USA</h5>
+          <p style="font-size:13px; line-height:1.6; color:#a79fc0; margin:0;">8, The Green, #11736<br>Dover, DE – 19901</p>
+        </div>
+        <div>
+          <h5 style="font-size:14px; font-weight:600; color:#fff; margin:0 0 8px;">Canada</h5>
+          <p style="font-size:13px; line-height:1.6; color:#a79fc0; margin:0;">325, Front St W, #300, Toronto,<br>ON – M5V 2Y1</p>
+        </div>
+        <div>
+          <h5 style="font-size:14px; font-weight:600; color:#fff; margin:0 0 8px;">UAE</h5>
+          <p style="font-size:13px; line-height:1.6; color:#a79fc0; margin:0;">PO Box 342001<br>IFZA Business Park, Dubai</p>
+        </div>
+        <div>
+          <h5 style="font-size:14px; font-weight:600; color:#fff; margin:0 0 8px;">India</h5>
+          <p style="font-size:13px; line-height:1.6; color:#a79fc0; margin:0;">284/8, Garebhavi Palya, Hosur Rd, Bangalore – 560068</p>
+        </div>
+      </div>
+
+      <!-- badges -->
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:26px; padding:38px 0; border-bottom:1px solid rgba(255,255,255,.1);">
+        <img src="https://www.cubiclogics.com/wp-content/uploads/2025/03/soc_142hvt-qc.png" alt="SOC" style="height:62px; width:auto; opacity:.95;">
+        <img src="https://ik.imagekit.io/zn4au2jftpm5/hr365/image%20(6)_svxLrd-8yH.png" alt="GDPR compliant" style="height:62px; width:auto; opacity:.95;">
+        <img src="https://www.cubiclogics.com/wp-content/uploads/2025/03/iso_D4yJ25IRn.png" alt="ISO" style="height:62px; width:auto; opacity:.95;">
+        <img src="https://ik.imagekit.io/zn4au2jftpm5/hr365/image%20(5)_2VYSFUTN5m.png" alt="Microsoft Partner" style="height:62px; width:auto; opacity:.95;">
+        <img src="https://ik.imagekit.io/zn4au2jftpm5/hr365/Best%20ROI%201_96Mf_DosK.svg" alt="Best ROI" style="height:62px; width:auto;">
+        <img src="https://ik.imagekit.io/zn4au2jftpm5/hr365/medal%20(2)_JiluXJRGNl.svg" alt="Award" style="height:62px; width:auto;">
+        <img src="https://ik.imagekit.io/zn4au2jftpm5/hr365/Best%20support%201_IGpX8xxqe3.svg" alt="Best Support" style="height:62px; width:auto;">
+        <img src="https://ik.imagekit.io/cubiclogics/Badge/Great-Place-To-Work-image_Size.png" alt="Great Place To Work" style="height:62px; width:auto; opacity:.95;">
+      </div>
+
+      <!-- copyright -->
+      <div style="padding-top:26px; display:flex; flex-wrap:wrap; gap:6px 8px; justify-content:center; align-items:center; font-size:12.5px; color:#a79fc0; text-align:center;">
+        <span>© 2026 –</span>
+        <a href="https://www.cubiclogics.com/" style="color:#cfc7e4;">Cubic Logics</a><span>.</span>
+        <a href="https://www.cubiclogics.com/trust-center/service-level-agreement/" style="color:#cfc7e4;">SLA</a><span>.</span>
+        <a href="https://www.cubiclogics.com/terms-and-conditions/" style="color:#cfc7e4;">T&amp;C</a><span>.</span>
+        <a href="https://www.cubiclogics.com/trust-center/end-user-license-agreement-eula/" style="color:#cfc7e4;">EULA</a><span>.</span>
+        <a href="https://www.cubiclogics.com/trust-center/privacy-policy/" style="color:#cfc7e4;">Privacy Policy</a><span>.</span>
+        <a href="https://www.cubiclogics.com/trust-center/data-processing-addendum/" style="color:#cfc7e4;">DPA</a><span>.</span>
+        <a href="https://www.hr365.us" style="color:#cfc7e4;">HR365</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var mega = document.querySelector('.has-mega');
+  if (mega) {
+    var trigger = mega.querySelector('.nav-trigger');
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      mega.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', mega.classList.contains('open') ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!mega.contains(e.target)) {
+        mega.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        mega.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  var burger = document.querySelector('.nav-toggle');
+  var nav = document.querySelector('.nav');
+  if (burger && nav) {
+    burger.addEventListener('click', function () {
+      nav.classList.toggle('nav-open');
+      burger.classList.toggle('is-active');
+      burger.setAttribute('aria-expanded', nav.classList.contains('nav-open') ? 'true' : 'false');
+    });
+  }
+})();
+</script>
+</body>
+</html>
